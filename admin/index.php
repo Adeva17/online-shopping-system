@@ -5,15 +5,30 @@ if (!isAdmin()) {
     redirect('login.php');
 }
 ?>
-<h2>Dashboard Administrator</h2>
-<p>Selamat datang di area administrasi. Silakan pilih menu di bawah untuk mengelola sistem.</p>
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+</div>
 
-<ul>
-    <li><a href="manage_customers.php">Kelola Pelanggan (Manage Customer Database)</a></li>
-    <li><a href="manage_categories.php">Kelola Kategori (Add/Remove/Update item Category)</a></li>
-    <li><a href="manage_orders.php">Kelola Pesanan (Shipping Order)</a></li>
-    <li><a href="manage_shops.php">Persetujuan Toko (Approve/Reject shop Creation Request)</a></li>
-    <li><a href="manage_guestbook.php">Kelola Buku Tamu (View/Delete Guest book entries)</a></li>
-</ul>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-box-seam"></i> Pesanan Masuk</h5>
+                <p class="card-text fs-2">15</p>
+                <a href="manage_orders.php" class="text-white">Lihat detail &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people"></i> Total Pelanggan</h5>
+                <p class="card-text fs-2">120</p>
+                <a href="manage_customers.php" class="text-white">Lihat detail &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <?php include 'includes/admin_footer.php'; ?>

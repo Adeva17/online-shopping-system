@@ -40,42 +40,51 @@ if (isset($_GET['edit_id'])) {
 $categories = $pdo->query("SELECT * FROM categories ORDER BY name ASC")->fetchAll();
 ?>
 
-<h2>Kelola Kategori Produk</h2>
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+    <h1 class="h2">Kelola Kategori</h1>
+</div>
 
-<h3><?php echo $category_to_edit ? 'Edit Kategori' : 'Tambah Kategori Baru'; ?></h3>
-<form action="manage_categories.php" method="post">
-    <input type="hidden" name="id" value="<?php echo $category_to_edit['id'] ?? ''; ?>">
-    <label for="name">Nama Kategori:</label>
-    <input type="text" id="name" name="name" value="<?php echo sanitize($category_to_edit['name'] ?? ''); ?>" required>
-    <br>
-    <label for="description">Deskripsi:</label>
-    <textarea id="description" name="description"><?php echo sanitize($category_to_edit['description'] ?? ''); ?></textarea>
-    <br>
-    <button type="submit"><?php echo $category_to_edit ? 'Update Kategori' : 'Simpan Kategori'; ?></button>
-</form>
+<div class="card mb-4">
+    <div class="card-header"><?php echo $category_to_edit ? 'Edit Kategori' : 'Tambah Kategori Baru'; ?></div>
+    <div class="card-body">
+        <form action="manage_categories.php" method="post">
+            <input type="hidden" name="id" value="<?php echo $category_to_edit['id'] ?? ''; ?>">
+            <div class="mb-3">
+                <label for="name" class="form-label">Nama Kategori</label>
+                <input type="text" class="form-control" id="name" name="name" value="<?php echo sanitize($category_to_edit['name'] ?? ''); ?>" required>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="form-label">Deskripsi</label>
+                <textarea class="form-control" id="description" name="description"><?php echo sanitize($category_to_edit['description'] ?? ''); ?></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary"><?php echo $category_to_edit ? 'Update' : 'Simpan'; ?></button>
+        </form>
+    </div>
+</div>
 
-<hr>
-<h3>Daftar Kategori yang Ada</h3>
-<table>
-    <thead>
-        <tr>
-            <th>Nama Kategori</th>
-            <th>Deskripsi</th>
-            <th>Aksi</th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php foreach ($categories as $category): ?>
-        <tr>
-            <td><?php echo sanitize($category['name']); ?></td>
-            <td><?php echo sanitize($category['description']); ?></td>
-            <td>
-                <a href="manage_categories.php?edit_id=<?php echo $category['id']; ?>">Edit</a> |
-                <a href="manage_categories.php?delete_id=<?php echo $category['id']; ?>" onclick="return confirm('Yakin hapus?');">Hapus</a>
-            </td>
-        </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+<div class="card">
+    <div class="card-header">Daftar Kategori yang Ada</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr><th>Nama Kategori</th><th>Deskripsi</th><th>Aksi</th></tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($categories as $category): ?>
+                    <tr>
+                        <td><?php echo sanitize($category['name']); ?></td>
+                        <td><?php echo sanitize($category['description']); ?></td>
+                        <td>
+                            <a href="manage_categories.php?edit_id=<?php echo $category['id']; ?>" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="manage_categories.php?delete_id=<?php echo $category['id']; ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus?');">Hapus</a>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
 <?php include 'includes/admin_footer.php'; ?>
