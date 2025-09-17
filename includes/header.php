@@ -32,6 +32,12 @@
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo BASE_URL; ?>">Home</a>
                         </li>
+                        
+                        <li class="nav-item">
+                            <a class="nav-link" href="<?php echo BASE_URL; ?>guestbook.php">
+                                <i class="bi bi-book"></i> Buku Tamu
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo BASE_URL; ?>cart.php">
                                 <i class="bi bi-cart3"></i> Keranjang
