@@ -14,22 +14,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $username = sanitize($_POST['username']);
         $email = sanitize($_POST['email']);
         $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-        $date_of_birth = sanitize($_POST['date_of_birth']);
-        $gender = sanitize($_POST['gender']);
+        $date_of_birth = !empty($_POST['date_of_birth']) ? sanitize($_POST['date_of_birth']) : null;
+        $gender = isset($_POST['gender']) ? sanitize($_POST['gender']) : null;
         $address = sanitize($_POST['address']);
         $city = sanitize($_POST['city']);
         $contact_no = sanitize($_POST['contact_no']);
         $paypal_id = sanitize($_POST['paypal_id']);
+        
+        $is_vendor = isset($_POST['is_vendor']);
 
+        // Gunakan transaksi untuk memastikan data user dan vendor konsisten
+        $pdo->beginTransaction();
         try {
-            // Siapkan query INSERT dengan semua kolom baru
-            $sql = "INSERT INTO users (username, email, password, date_of_birth, gender, address, city, contact_no, paypal_id, role) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'customer')";
+            // 1. Siapkan dan simpan data ke tabel 'users'
+            $sql = "INSERT INTO users 
+                        (username, email, password, date_of_birth, gender, address, city, contact_no, paypal_id, role) 
+                    VALUES 
+                        (?, ?, ?, ?, ?, ?, ?, ?, ?, 'customer')";
             
-            $stmt = $pdo->prepare($sql);
+            $stmt_user = $pdo->prepare($sql);
             
-            // Eksekusi query dengan semua variabel baru
-            $stmt->execute([
+            $stmt_user->execute([
                 $username, 
                 $email, 
                 $password, 
@@ -41,9 +46,28 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $paypal_id
             ]);
             
-            $success_message = "Registrasi berhasil! Silakan <a href='login.php'>login</a>.";
+            $user_id = $pdo->lastInsertId();
+
+            // 2. Jika dia mendaftar sebagai vendor, simpan juga ke tabel 'vendors'
+            if ($is_vendor && $user_id) {
+                $shop_name = sanitize($_POST['shop_name']);
+                $shop_description = sanitize($_POST['shop_description']);
+                $stmt_vendor = $pdo->prepare("INSERT INTO vendors (user_id, shop_name, shop_description) VALUES (?, ?, ?)");
+                $stmt_vendor->execute([$user_id, $shop_name, $shop_description]);
+            }
+
+            // Jika semua berhasil, konfirmasi transaksi
+            $pdo->commit();
+
+            // Siapkan pesan sukses
+            $success_message = "Registrasi berhasil! Silakan <a href='login.php' class='alert-link'>login</a>.";
+            if ($is_vendor) {
+                $success_message .= " Permintaan pembukaan toko Anda akan segera kami tinjau.";
+            }
 
         } catch (PDOException $e) {
+            // Jika ada error, batalkan semua
+            $pdo->rollBack();
             if ($e->errorInfo[1] == 1062) {
                 $error_message = "Error: Email atau Username sudah terdaftar.";
             } else {
@@ -63,6 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <?php if ($error_message): ?>
                     <div class="alert alert-danger"><?php echo $error_message; ?></div>
                 <?php endif; ?>
+
                 <?php if ($success_message): ?>
                     <div class="alert alert-success"><?php echo $success_message; ?></div>
                 <?php endif; ?>
@@ -117,7 +142,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 <option value="Jakarta">Jakarta</option>
                                 <option value="Surabaya">Surabaya</option>
                                 <option value="Bandung">Bandung</option>
-                                <option value="Lainnya">Lainnya</option> </select>
+                                <option value="Ahmedabad">Ahmedabad</option>
+                            </select>
                         </div>
                          <div class="col-md-6 mb-3">
                             <label for="contact_no" class="form-label">Contact no:</label>
@@ -128,7 +154,28 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <label for="paypal_id" class="form-label">Pay-pal id:</label>
                         <input type="text" class="form-control" id="paypal_id" name="paypal_id">
                     </div>
-                    <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+
+                    <hr>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_vendor" value="1" id="is_vendor_checkbox">
+                        <label class="form-check-label fw-bold" for="is_vendor_checkbox">
+                            Saya ingin mendaftar sebagai Vendor/Toko
+                        </label>
+                    </div>
+
+                    <div id="vendor_fields" style="display: none;">
+                        <div class="mb-3">
+                            <label for="shop_name" class="form-label">Nama Toko:</label>
+                            <input type="text" class="form-control" id="shop_name" name="shop_name">
+                        </div>
+                        <div class="mb-3">
+                            <label for="shop_description" class="form-label">Deskripsi Singkat Toko:</label>
+                            <textarea class="form-control" id="shop_description" name="shop_description" rows="3"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-4">
                         <button type="submit" class="btn btn-primary">Submit</button>
                         <button type="reset" class="btn btn-secondary">Clear</button>
                     </div>
@@ -137,5 +184,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     </div>
 </div>
+
+<script>
+document.getElementById('is_vendor_checkbox').addEventListener('change', function() {
+    var vendorFields = document.getElementById('vendor_fields');
+    var shopNameInput = document.getElementById('shop_name');
+    if (this.checked) {
+        vendorFields.style.display = 'block';
+        shopNameInput.required = true;
+    } else {
+        vendorFields.style.display = 'none';
+        shopNameInput.required = false;
+    }
+});
+</script>
 
 <?php include 'includes/footer.php'; ?>

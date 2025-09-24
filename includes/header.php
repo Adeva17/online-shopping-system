@@ -1,5 +1,8 @@
-<?php require_once 'config.php'; ?>
-<?php require_once 'functions.php'; ?>
+<?php 
+require_once 'config.php';
+require_once 'database.php'; // Pastikan koneksi DB dimuat sebelum fungsi
+require_once 'functions.php'; 
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -53,6 +56,11 @@
                                     <?php if (isAdmin()): ?>
                                         <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>admin/">Dashboard Admin</a></li>
                                     <?php endif; ?>
+                                    
+                                    <?php if (isVendor()): ?>
+                                        <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>toko/manage_products.php">Vendor Dashboard</a></li>
+                                    <?php endif; ?>
+
                                     <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>logout.php">Logout</a></li>
                                 </ul>

@@ -34,4 +34,20 @@ function redirect($url) {
 function sanitize($data) {
     return htmlspecialchars(strip_tags($data));
 }
+
+/**
+ * Memeriksa apakah pengguna adalah vendor yang sudah disetujui
+ * @return bool
+ */
+function isVendor() {
+    if (!isLoggedIn()) return false;
+    
+    global $pdo; 
+    
+    $stmt = $pdo->prepare("SELECT status FROM vendors WHERE user_id = ?");
+    $stmt->execute([$_SESSION['user_id']]);
+    $vendor = $stmt->fetch();
+
+    return $vendor && $vendor['status'] === 'approved';
+}
 ?>
